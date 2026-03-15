@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page, test } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class CheckoutPage extends BasePage {
@@ -18,43 +18,61 @@ export class CheckoutPage extends BasePage {
   }
 
   async fillShippingInfo(firstName: string, lastName: string, zip: string): Promise<void> {
-    await this.page.fill(this.firstNameInput, firstName);
-    await this.page.fill(this.lastNameInput, lastName);
-    await this.page.fill(this.zipInput, zip);
+    await test.step('CheckoutPage: Fill shipping info', async () => {
+      await this.page.fill(this.firstNameInput, firstName);
+      await this.page.fill(this.lastNameInput, lastName);
+      await this.page.fill(this.zipInput, zip);
+    });
   }
 
   async clickContinue(): Promise<void> {
-    await this.page.click(this.continueButton);
+    await test.step('CheckoutPage: Click Continue', async () => {
+      await this.page.click(this.continueButton);
+    });
   }
 
   async clickFinish(): Promise<void> {
-    await this.page.click(this.finishButton);
+    await test.step('CheckoutPage: Click Finish', async () => {
+      await this.page.click(this.finishButton);
+    });
   }
 
   async clickCancel(): Promise<void> {
-    await this.page.click(this.cancelButton);
+    await test.step('CheckoutPage: Click Cancel', async () => {
+      await this.page.click(this.cancelButton);
+    });
   }
 
   async getOrderTotal(): Promise<string> {
-    await this.page.waitForSelector(this.totalPrice);
-    return (await this.page.textContent(this.totalPrice)) ?? '';
+    return test.step('CheckoutPage: Get order total', async () => {
+      await this.page.waitForSelector(this.totalPrice);
+      return (await this.page.textContent(this.totalPrice)) ?? '';
+    });
   }
 
   async getConfirmationMessage(): Promise<string> {
-    await this.page.waitForSelector(this.confirmationHeader);
-    return (await this.page.textContent(this.confirmationHeader)) ?? '';
+    return test.step('CheckoutPage: Get confirmation message', async () => {
+      await this.page.waitForSelector(this.confirmationHeader);
+      return (await this.page.textContent(this.confirmationHeader)) ?? '';
+    });
   }
 
   async isOrderComplete(): Promise<boolean> {
-    return this.page.locator(this.confirmationHeader).isVisible();
+    return test.step('CheckoutPage: Check order is complete', async () => {
+      return this.page.locator(this.confirmationHeader).isVisible();
+    });
   }
 
   async getErrorMessage(): Promise<string> {
-    await this.page.waitForSelector(this.errorMessage);
-    return (await this.page.textContent(this.errorMessage)) ?? '';
+    return test.step('CheckoutPage: Get error message', async () => {
+      await this.page.waitForSelector(this.errorMessage);
+      return (await this.page.textContent(this.errorMessage)) ?? '';
+    });
   }
 
   async getSummaryItemCount(): Promise<number> {
-    return this.page.locator(this.summaryItems).count();
+    return test.step('CheckoutPage: Get summary item count', async () => {
+      return this.page.locator(this.summaryItems).count();
+    });
   }
 }

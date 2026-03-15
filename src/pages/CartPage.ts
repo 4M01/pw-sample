@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page, test } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class CartPage extends BasePage {
@@ -13,25 +13,35 @@ export class CartPage extends BasePage {
   }
 
   async getCartItems(): Promise<number> {
-    return this.page.locator(this.cartItems).count();
+    return test.step('CartPage: Count cart items', async () => {
+      return this.page.locator(this.cartItems).count();
+    });
   }
 
   async getCartItemNames(): Promise<string[]> {
-    return this.page.locator(this.cartItemName).allTextContents();
+    return test.step('CartPage: Get cart item names', async () => {
+      return this.page.locator(this.cartItemName).allTextContents();
+    });
   }
 
   async removeItemByName(name: string): Promise<void> {
-    const cartItem = this.page
-      .locator(this.cartItems)
-      .filter({ has: this.page.locator(this.cartItemName, { hasText: name }) });
-    await cartItem.locator('button').click();
+    await test.step(`CartPage: Remove "${name}" from cart`, async () => {
+      const cartItem = this.page
+        .locator(this.cartItems)
+        .filter({ has: this.page.locator(this.cartItemName, { hasText: name }) });
+      await cartItem.locator('button').click();
+    });
   }
 
   async proceedToCheckout(): Promise<void> {
-    await this.page.click(this.checkoutButton);
+    await test.step('CartPage: Proceed to checkout', async () => {
+      await this.page.click(this.checkoutButton);
+    });
   }
 
   async continueShopping(): Promise<void> {
-    await this.page.click(this.continueShoppingButton);
+    await test.step('CartPage: Continue shopping', async () => {
+      await this.page.click(this.continueShoppingButton);
+    });
   }
 }

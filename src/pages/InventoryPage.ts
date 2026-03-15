@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page, test } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class InventoryPage extends BasePage {
@@ -28,64 +28,86 @@ export class InventoryPage extends BasePage {
   }
 
   async getPageTitle(): Promise<string> {
-    return (await this.page.textContent(this.pageTitle)) ?? '';
+    return test.step('InventoryPage: Get page title', async () => {
+      return (await this.page.textContent(this.pageTitle)) ?? '';
+    });
   }
 
   async getInventoryItems(): Promise<number> {
-    await this.page.waitForSelector(this.inventoryList);
-    return this.page.locator(this.inventoryItems).count();
+    return test.step('InventoryPage: Count inventory items', async () => {
+      await this.page.waitForSelector(this.inventoryList);
+      return this.page.locator(this.inventoryItems).count();
+    });
   }
 
   async addItemToCartByName(name: string): Promise<void> {
-    const slug = this.slugify(name);
-    await this.page.click(`[data-test="add-to-cart-${slug}"]`);
+    await test.step(`InventoryPage: Add "${name}" to cart`, async () => {
+      const slug = this.slugify(name);
+      await this.page.click(`[data-test="add-to-cart-${slug}"]`);
+    });
   }
 
   async removeItemFromCartByName(name: string): Promise<void> {
-    const slug = this.slugify(name);
-    await this.page.click(`[data-test="remove-${slug}"]`);
+    await test.step(`InventoryPage: Remove "${name}" from cart`, async () => {
+      const slug = this.slugify(name);
+      await this.page.click(`[data-test="remove-${slug}"]`);
+    });
   }
 
   async getCartItemCount(): Promise<number> {
-    const badge = this.page.locator(this.cartBadge);
-    const isVisible = await badge.isVisible();
-    if (!isVisible) return 0;
-    const text = await badge.textContent();
-    return parseInt(text ?? '0', 10);
+    return test.step('InventoryPage: Get cart item count', async () => {
+      const badge = this.page.locator(this.cartBadge);
+      const isVisible = await badge.isVisible();
+      if (!isVisible) return 0;
+      const text = await badge.textContent();
+      return parseInt(text ?? '0', 10);
+    });
   }
 
   async sortItems(option: 'az' | 'za' | 'lohi' | 'hilo'): Promise<void> {
-    const valueMap: Record<string, string> = {
-      az: 'az',
-      za: 'za',
-      lohi: 'lohi',
-      hilo: 'hilo',
-    };
-    await this.page.selectOption(this.sortDropdown, valueMap[option]);
+    await test.step(`InventoryPage: Sort items by "${option}"`, async () => {
+      const valueMap: Record<string, string> = {
+        az: 'az',
+        za: 'za',
+        lohi: 'lohi',
+        hilo: 'hilo',
+      };
+      await this.page.selectOption(this.sortDropdown, valueMap[option]);
+    });
   }
 
   async getItemNames(): Promise<string[]> {
-    await this.page.waitForSelector(this.itemTitle);
-    return this.page.locator(this.itemTitle).allTextContents();
+    return test.step('InventoryPage: Get all item names', async () => {
+      await this.page.waitForSelector(this.itemTitle);
+      return this.page.locator(this.itemTitle).allTextContents();
+    });
   }
 
   async getItemPrices(): Promise<number[]> {
-    await this.page.waitForSelector(this.itemPrice);
-    const priceTexts = await this.page.locator(this.itemPrice).allTextContents();
-    return priceTexts.map((p) => parseFloat(p.replace('$', '')));
+    return test.step('InventoryPage: Get all item prices', async () => {
+      await this.page.waitForSelector(this.itemPrice);
+      const priceTexts = await this.page.locator(this.itemPrice).allTextContents();
+      return priceTexts.map((p) => parseFloat(p.replace('$', '')));
+    });
   }
 
   async openItemByName(name: string): Promise<void> {
-    await this.page.locator(this.itemTitle).filter({ hasText: name }).click();
+    await test.step(`InventoryPage: Open item detail for "${name}"`, async () => {
+      await this.page.locator(this.itemTitle).filter({ hasText: name }).click();
+    });
   }
 
   async goToCart(): Promise<void> {
-    await this.page.click(this.cartLink);
+    await test.step('InventoryPage: Navigate to cart', async () => {
+      await this.page.click(this.cartLink);
+    });
   }
 
   async logout(): Promise<void> {
-    await this.page.click(this.burgerMenu);
-    await this.page.waitForSelector(this.logoutLink);
-    await this.page.click(this.logoutLink);
+    await test.step('InventoryPage: Logout via burger menu', async () => {
+      await this.page.click(this.burgerMenu);
+      await this.page.waitForSelector(this.logoutLink);
+      await this.page.click(this.logoutLink);
+    });
   }
 }

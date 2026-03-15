@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page, test } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class LoginPage extends BasePage {
@@ -12,22 +12,30 @@ export class LoginPage extends BasePage {
   }
 
   async goto(): Promise<void> {
-    await this.navigate('/');
-    await this.waitForPageLoad();
+    await test.step('LoginPage: Navigate to login page', async () => {
+      await this.navigate('/');
+      await this.waitForPageLoad();
+    });
   }
 
   async login(username: string, password: string): Promise<void> {
-    await this.page.fill(this.usernameInput, username);
-    await this.page.fill(this.passwordInput, password);
-    await this.page.click(this.loginButton);
+    await test.step(`LoginPage: Login as "${username}"`, async () => {
+      await this.page.fill(this.usernameInput, username);
+      await this.page.fill(this.passwordInput, password);
+      await this.page.click(this.loginButton);
+    });
   }
 
   async getErrorMessage(): Promise<string> {
-    await this.page.waitForSelector(this.errorMessage);
-    return (await this.page.textContent(this.errorMessage)) ?? '';
+    return test.step('LoginPage: Get error message', async () => {
+      await this.page.waitForSelector(this.errorMessage);
+      return (await this.page.textContent(this.errorMessage)) ?? '';
+    });
   }
 
   async isLoginButtonVisible(): Promise<boolean> {
-    return this.page.locator(this.loginButton).isVisible();
+    return test.step('LoginPage: Check login button is visible', async () => {
+      return this.page.locator(this.loginButton).isVisible();
+    });
   }
 }
